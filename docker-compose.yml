@@ -1,0 +1,40 @@
+# Yonderton relay.
+#
+#   Local / LAN:   docker compose up -d            -> http://127.0.0.1:8787
+#   Public HTTPS:  cp .env.example .env, set your domain, then
+#                  docker compose --profile https up -d
+#
+# See docs/DEPLOY.md for the full guide.
+services:
+  relay:
+    build: .
+    image: yonderton:local
+    restart: unless-stopped
+    environment:
+      YONDERTON_TRUST_PROXY: ${YONDERTON_TRUST_PROXY:-0}
+    volumes:
+      - relay-data:/data
+    ports:
+      # Only this machine can reach the relay directly; the https profile publishes it.
+      - "127.0.0.1:8787:8787"
+
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    depends_on:
+      - relay
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      YONDERTON_DOMAIN: ${YONDERTON_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  relay-data:
+  caddy-data:
+  caddy-config:

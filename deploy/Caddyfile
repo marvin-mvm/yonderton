@@ -1,0 +1,7 @@
+# Automatic HTTPS (Let's Encrypt) in front of the Yonderton relay.
+# Caddy writes no access log unless you add a `log` directive, which keeps visitor IPs
+# and request paths off disk.
+{$YONDERTON_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy relay:8787
+}
