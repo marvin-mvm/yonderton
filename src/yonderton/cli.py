@@ -163,15 +163,33 @@ def _relay_db(args: argparse.Namespace) -> Path:
     return Path(env).expanduser() if env else Path.home() / ".yonderton" / "relay.db"
 
 
+def _stop_being_root(db: Path) -> None:
+    """Hosts such as Railway mount volumes as root. Take the folder over, then continue as an ordinary user."""
+    wanted = os.environ.get("YONDERTON_RUN_AS", "")
+    if not wanted.isdigit() or int(wanted) == 0 or not hasattr(os, "getuid") or os.getuid() != 0:
+        return
+    user = int(wanted)
+    db.parent.mkdir(parents=True, exist_ok=True)
+    for path in (db.parent, *db.parent.glob(f"{db.name}*")):
+        os.chown(path, user, user)
+    os.setgroups([])
+    os.setgid(user)
+    os.setuid(user)
+
+
 def cmd_relay(args: argparse.Namespace) -> int:
-    from .relay.server import run_relay
+    from .relay.server import DEFAULT_IP_HEADER, run_relay
 
     trust_proxy = args.trust_proxy or os.environ.get("YONDERTON_TRUST_PROXY", "").lower() in {"1", "true", "yes"}
+    db = _relay_db(args)
+    _stop_being_root(db)
     run_relay(
         host=args.host or os.environ.get("YONDERTON_HOST", "127.0.0.1"),
-        port=int(args.port or os.environ.get("YONDERTON_PORT", "8787")),
-        db_path=_relay_db(args),
+        # PORT is how hosts such as Railway say where they expect the program
+        port=int(args.port or os.environ.get("YONDERTON_PORT") or os.environ.get("PORT") or "8787"),
+        db_path=db,
         trust_proxy=trust_proxy,
+        ip_header=os.environ.get("YONDERTON_IP_HEADER") or DEFAULT_IP_HEADER,
         log_requests=args.log_requests,
     )
     return 0
@@ -467,9 +485,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("relay", help="run a relay server")
     p.add_argument("--host", help="bind address (default 127.0.0.1, or $YONDERTON_HOST)")
-    p.add_argument("--port", type=int, help="port (default 8787, or $YONDERTON_PORT)")
+    p.add_argument("--port", type=int, help="port (default 8787, or $YONDERTON_PORT or $PORT)")
     p.add_argument("--db", help="database file (default ~/.yonderton/relay.db, or $YONDERTON_DB)")
-    p.add_argument("--trust-proxy", action="store_true", help="use X-Forwarded-For from your reverse proxy")
+    p.add_argument(
+        "--trust-proxy",
+        action="store_true",
+        help="use the visitor address that your reverse proxy sends (X-Forwarded-For, or $YONDERTON_IP_HEADER)",
+    )
     p.add_argument("--log-requests", action="store_true", help="log one line per request")
 
     p = sub.add_parser("config", help="print the MCP config of an AI app, to add by hand")

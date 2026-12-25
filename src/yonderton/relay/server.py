@@ -43,9 +43,13 @@ MAX_BODY_BYTES = 32 * 1024
 BASE_FEATURES = ("mailboxes",)
 
 
+DEFAULT_IP_HEADER = "x-forwarded-for"
+
+
 @dataclass(frozen=True)
 class RelayLimits:
     drops_per_ip_per_minute: int = 60
+    drops_per_ip_per_day: int = 3000
     drops_per_sender_per_minute: int = 30
     fetches_per_ip_per_minute: int = 120
 
@@ -75,10 +79,12 @@ class SlidingWindowLimiter:
             return True
 
 
-def client_ip(scope: dict, trust_proxy: bool) -> str:
+def client_ip(scope: dict, trust_proxy: bool, header: str = DEFAULT_IP_HEADER) -> str:
+    """The visitor's address: from the proxy's header if we trust it, else the connection itself."""
     if trust_proxy:
+        wanted = header.strip().lower().encode("latin-1")
         for name, value in scope.get("headers", []):
-            if name == b"x-forwarded-for":
+            if name == wanted:
                 hops = [h.strip() for h in value.decode("latin-1").split(",") if h.strip()]
                 if hops:
                     return hops[-1]
@@ -196,6 +202,7 @@ def create_relay_app(
     *,
     db_path: str | Path,
     trust_proxy: bool = False,
+    ip_header: str = DEFAULT_IP_HEADER,
     log_requests: bool = False,
     limits: RelayLimits | None = None,
     max_per_mailbox: int = DEFAULT_MAX_PER_MAILBOX,
@@ -208,6 +215,7 @@ def create_relay_app(
     mounts = [make(core) for make in extensions]
     features = sorted({*BASE_FEATURES, *(f for m in mounts for f in m.features)})
     drop_ip = SlidingWindowLimiter(limits.drops_per_ip_per_minute, 60)
+    drop_day = SlidingWindowLimiter(limits.drops_per_ip_per_day, 24 * 3600)
     drop_key = SlidingWindowLimiter(limits.drops_per_sender_per_minute, 60)
     fetch_ip = SlidingWindowLimiter(limits.fetches_per_ip_per_minute, 60)
 
@@ -243,14 +251,18 @@ def create_relay_app(
                     "max_fetch_limit": MAX_FETCH_LIMIT,
                     "max_postcards_per_mailbox": max_per_mailbox,
                     "drops_per_ip_per_minute": limits.drops_per_ip_per_minute,
+                    "drops_per_ip_per_day": limits.drops_per_ip_per_day,
                     "drops_per_sender_per_minute": limits.drops_per_sender_per_minute,
                 },
             }
         )
 
     async def drop(request: Request) -> Response:
-        if not drop_ip.allow(client_ip(request.scope, trust_proxy)):
+        ip = client_ip(request.scope, trust_proxy, ip_header)
+        if not drop_ip.allow(ip):
             return error(429, "rate_limited", "Too many postcards from this address; wait a minute")
+        if not drop_day.allow(ip):
+            return error(429, "rate_limited", "Too many postcards from this address today; try again tomorrow")
         body = await _read_body(request, MAX_BODY_BYTES)
         if body is None:
             return error(413, "too_large", f"Request bodies are limited to {MAX_BODY_BYTES} bytes")
@@ -270,7 +282,7 @@ def create_relay_app(
         return JSONResponse(ack.model_dump(), status_code=201)
 
     async def fetch(request: Request) -> Response:
-        if not fetch_ip.allow(client_ip(request.scope, trust_proxy)):
+        if not fetch_ip.allow(client_ip(request.scope, trust_proxy, ip_header)):
             return error(429, "rate_limited", "Too many fetches from this address; wait a minute")
         body = await _read_body(request, MAX_BODY_BYTES)
         if body is None:
@@ -313,11 +325,18 @@ def run_relay(
     db_path: str | Path,
     trust_proxy: bool,
     log_requests: bool,
+    ip_header: str = DEFAULT_IP_HEADER,
     extensions: Sequence[Extension] = (),
 ) -> None:
     import uvicorn
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    app = create_relay_app(db_path=db_path, trust_proxy=trust_proxy, log_requests=log_requests, extensions=extensions)
+    app = create_relay_app(
+        db_path=db_path,
+        trust_proxy=trust_proxy,
+        ip_header=ip_header,
+        log_requests=log_requests,
+        extensions=extensions,
+    )
     log.info("Yonderton relay %s listening on %s:%s (db=%s)", __version__, host, port, os.fspath(db_path))
     uvicorn.run(app, host=host, port=port, access_log=False, proxy_headers=False, log_level="warning")

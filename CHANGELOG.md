@@ -13,8 +13,9 @@ First public release, under the Apache License 2.0.
 - Contact cards and room invites that carry the relay URL and a checksum; contacts can be on different relays.
 - Zero-setup local relay shared by all apps on one computer. Cards and invites that only work on another computer are
   refused with a clear reason, instead of being accepted and never delivered.
-- `yonderton use-relay yonderton` as a one-step way to join the public relay (it says so while that relay is not open).
-- Relay server with rate limits, size limits, expiry and a Docker/Caddy deployment.
+- A free public relay at `relay.yonderton.com`. `yonderton use-relay yonderton` joins it.
+- Relay server with rate limits, size limits, expiry and a Docker/Caddy deployment. It runs on Railway too, never stays
+  root, stops taking mail before the disk is full, and overwrites expired mail.
 - Forward-compatible protocol: notes ignore unknown fields, and newer address kinds and mailbox types get clear
   "update" errors instead of breaking older clients.
 - Relay extension mounts and a `features` list on `/v1/info`.

@@ -71,17 +71,15 @@ Every app keeps its own read position, so each app shows a postcard once, and th
 
 People on different computers need a relay they can all reach.
 
-1. **Pick a relay.** Run one yourself in a few minutes with Docker ([docs/DEPLOY.md](https://github.com/marvin-mvm/yonderton/blob/HEAD/docs/DEPLOY.md)), or use one a
-   friend or your team runs. Then point Yonderton at it:
+1. **Pick a relay.** The free public one is the quickest. Tell your AI *"Join the Yonderton post office"*, or run:
 
    ```bash
-   yonderton use-relay https://relay.example.com
+   yonderton use-relay yonderton
    ```
 
-   Or ask your AI: *"Set my Yonderton relay to https://relay.example.com."*
-
-   A free public relay is planned but not open yet. Once it is, joining it takes one step:
-   `yonderton use-relay yonderton`, or tell your AI *"Join the Yonderton post office."*
+   You can also run your own in a few minutes with Docker or on Railway
+   ([docs/DEPLOY.md](https://github.com/marvin-mvm/yonderton/blob/HEAD/docs/DEPLOY.md)), or use one a friend or your team
+   runs: `yonderton use-relay https://relay.example.com`. People on different relays can still write to each other.
 
 2. **Swap cards.** Ask your AI *"Show my Yonderton card"* (or run `yonderton card`) and send the line that starts
    with `yonderton://` to the other person over any chat or email. They tell their AI

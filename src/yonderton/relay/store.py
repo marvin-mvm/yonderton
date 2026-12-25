@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 import secrets
+import shutil
 import sqlite3
 import threading
 from collections.abc import Iterator
@@ -43,6 +44,10 @@ class MailboxFull(Exception):
     pass
 
 
+# Refuse new postcards before the disk is really full, so that the database keeps working.
+MIN_FREE_BYTES = 32 * 1024 * 1024
+
+
 class Store:
     def __init__(self, path: str | Path) -> None:
         self.path = str(path)
@@ -55,9 +60,25 @@ class Store:
             if self.path != ":memory:":
                 self._conn.execute("PRAGMA journal_mode=WAL")
             self._conn.execute("PRAGMA synchronous=NORMAL")
+            self._conn.execute("PRAGMA secure_delete=ON")  # expired mail is overwritten, not only forgotten
             self._conn.executescript(_SCHEMA)
             self._conn.execute("INSERT OR IGNORE INTO meta (k, v) VALUES ('instance', ?)", (secrets.token_hex(8),))
             (self.instance_id,) = self._conn.execute("SELECT v FROM meta WHERE k = 'instance'").fetchone()
+
+    def has_room(self) -> bool:
+        """False when the disk is nearly full. Space of deleted postcards inside the file counts as free."""
+        if self.path == ":memory:":
+            return True
+        try:
+            free = shutil.disk_usage(Path(self.path).parent).free
+        except OSError:
+            return True
+        if free >= MIN_FREE_BYTES:
+            return True
+        with self._lock:
+            (pages,) = self._conn.execute("PRAGMA freelist_count").fetchone()
+            (size,) = self._conn.execute("PRAGMA page_size").fetchone()
+        return free + pages * size >= MIN_FREE_BYTES
 
     @contextmanager
     def _write(self) -> Iterator[sqlite3.Connection]:

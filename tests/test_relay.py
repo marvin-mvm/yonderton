@@ -175,7 +175,8 @@ def test_expired_postcards_are_hidden_and_purged(tmp_path):
     clock[0] += 120
     req = FetchRequest.model_validate(fetch_body(bob, ts=int(clock[0])))
     assert core.fetch(req).results[0].postcards == []
-    assert core.store.purge_expired(int(clock[0])) == 1
+    assert core.store.purge_expired(int(clock[0])) in {0, 1}  # reading may have cleared it already
+    assert core.store.purge_expired(int(clock[0])) == 0
 
 
 def test_instance_id_is_stable_per_database(tmp_path):
@@ -228,3 +229,51 @@ def test_extensions_mount_apps_with_lifespan_logging_and_features(tmp_path, capl
     assert events == ["start", "stop"]
     logged = "\n".join(r.getMessage() for r in caplog.records)
     assert "/x/<redacted>" in logged and "top-secret-token" not in logged
+
+
+def test_visitor_address_comes_from_the_header_the_host_uses(tmp_path):
+    """Railway puts it in X-Real-IP. X-Forwarded-For can end with an address inside their network there."""
+    limits = RelayLimits(fetches_per_ip_per_minute=2)
+    owner = Identity.generate()
+
+    def codes(c, header, addresses):
+        return [c.post("/v1/fetch", json=fetch_body(owner), headers={header: a}).status_code for a in addresses]
+
+    people = ["203.0.113.1", "203.0.113.2", "203.0.113.3"]
+    c = client(tmp_path, limits=limits, trust_proxy=True, ip_header="X-Real-IP")
+    assert codes(c, "x-real-ip", people) == [200, 200, 200]
+    assert codes(c, "x-real-ip", [people[0]] * 2) == [200, 429]
+    # without a trusted proxy, nobody gets a new address by claiming one
+    c = client(tmp_path, limits=limits, ip_header="X-Real-IP")
+    assert codes(c, "x-real-ip", people) == [200, 200, 429]
+
+
+def test_daily_limit_per_address(tmp_path):
+    c = client(tmp_path, limits=RelayLimits(drops_per_ip_per_day=2))
+    a, b = Identity.generate(), Identity.generate()
+    codes = [c.post("/v1/drop", json=postcard(a, b).model_dump()).status_code for _ in range(3)]
+    assert codes == [201, 201, 429]
+
+
+def test_a_full_disk_stops_new_mail_but_not_reading(tmp_path, monkeypatch):
+    c = client(tmp_path)
+    a, b = Identity.generate(), Identity.generate()
+    assert c.post("/v1/drop", json=postcard(a, b).model_dump()).status_code == 201
+    usage = type("Usage", (), {"free": 1000})
+    monkeypatch.setattr("yonderton.relay.store.shutil.disk_usage", lambda path: usage)
+    refused = c.post("/v1/drop", json=postcard(a, b).model_dump())
+    assert refused.status_code == 507 and refused.json()["error"] == "relay_full"
+    assert len(c.post("/v1/fetch", json=fetch_body(b)).json()["results"][0]["postcards"]) == 1
+    # space of deleted postcards inside the file counts too
+    monkeypatch.setattr("yonderton.relay.store.MIN_FREE_BYTES", 900)
+    assert c.post("/v1/drop", json=postcard(a, b).model_dump()).status_code == 201
+
+
+def test_reading_also_clears_expired_mail(tmp_path):
+    clock = [1_800_000_000.0]
+    core = RelayCore(Store(tmp_path / "r.db"), clock=lambda: clock[0])
+    a, b = Identity.generate(), Identity.generate()
+    core.drop(postcard(a, b, now=int(clock[0]), ttl=60))
+    clock[0] += 7200
+    core.fetch(FetchRequest.model_validate(fetch_body(b, ts=int(clock[0]))))
+    assert core.store._conn.execute("SELECT COUNT(*) FROM postcards").fetchone() == (0,)
