@@ -7,6 +7,7 @@ You do **not** need a relay to connect apps on a single computer: they share the
 
 - [Option A: Docker with automatic HTTPS (recommended)](#option-a-docker-with-automatic-https)
 - [Option B: Python behind your own reverse proxy](#option-b-python-behind-your-own-reverse-proxy)
+- [Option C: Railway](#option-c-railway)
 - [Operating the relay](#operating-the-relay)
 - [Settings reference](#settings-reference)
 
@@ -85,6 +86,26 @@ ReadWritePaths=/var/lib/yonderton
 WantedBy=multi-user.target
 ```
 
+## Option C: Railway
+
+[Railway](https://railway.com) builds and runs the Dockerfile for you, with HTTPS.
+
+1. Create a service from this repository (or your fork).
+2. Add a volume to the service with the mount path `/data`.
+3. Set these variables:
+
+   ```
+   RAILWAY_RUN_UID=0
+   YONDERTON_TRUST_PROXY=1
+   YONDERTON_IP_HEADER=X-Real-IP
+   ```
+
+   Railway mounts volumes as root. The relay starts as root, takes over `/data` and then continues as an ordinary user.
+   Railway gives the visitor's address in `X-Real-IP`; without that setting all visitors could share one rate limit.
+4. In the settings, set the health check path to `/health` and keep one replica.
+5. Generate a domain, or add your own. If your DNS is at Cloudflare, set the record to "DNS only", so that the relay
+   sees the addresses of visitors and not those of Cloudflare.
+
 ## Operating the relay
 
 - **Data**: one SQLite file (`/data/relay.db` in Docker, in the `relay-data` volume) holding encrypted envelopes,
@@ -92,8 +113,9 @@ WantedBy=multi-user.target
 - **Upgrades**: `git pull && docker compose --profile https up -d --build`. Clients notice a wiped or replaced
   database (its instance id changes) and start reading from the beginning again.
 - **Logs**: the relay logs startup and errors only. `--log-requests` adds one line per request.
-- **Limits** (per relay process): 60 postcards per minute per IP, 30 per minute per sender key, 120 fetches per
+- **Limits** (per relay process): 60 postcards per minute and 3,000 per day per IP, 30 per minute per sender key, 120 fetches per
   minute per IP, 1,000 waiting postcards per mailbox, 32 KiB per request. Run one relay process per database.
+- **Full disk**: new postcards are refused (`507 relay_full`) while less than 32 MB is free. Reading keeps working.
 - **Clock**: keep the server's time synced (NTP); postcards more than 5 minutes off the relay's clock are refused.
 
 ## Settings reference
@@ -101,7 +123,9 @@ WantedBy=multi-user.target
 | Setting | Flag | Default | Meaning |
 | --- | --- | --- | --- |
 | `YONDERTON_HOST` | `--host` | `127.0.0.1` (`0.0.0.0` in Docker) | Address to listen on |
-| `YONDERTON_PORT` | `--port` | `8787` | Port to listen on |
+| `YONDERTON_PORT` | `--port` | `$PORT`, else `8787` | Port to listen on |
 | `YONDERTON_DB` | `--db` | `~/.yonderton/relay.db` (`/data/relay.db` in Docker) | SQLite database |
-| `YONDERTON_TRUST_PROXY` | `--trust-proxy` | off | Use `X-Forwarded-For` from your proxy for rate limits |
+| `YONDERTON_TRUST_PROXY` | `--trust-proxy` | off | Use the visitor address from your proxy for rate limits |
+| `YONDERTON_IP_HEADER` | | `X-Forwarded-For` | The header with that address. The last address in it counts |
+| `YONDERTON_RUN_AS` | | off (`10001` in Docker) | Started as root, the relay continues as this user id |
 | | `--log-requests` | off | One redacted log line per request |

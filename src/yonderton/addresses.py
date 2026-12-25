@@ -20,9 +20,9 @@ from .crypto import CryptoError, fingerprint, validate_public_key
 from .protocol import b64d, b64e, clean_name, normalize_room_name
 
 LOCAL_RELAY = "local"
-# The free relay run by the project, chosen with `yonderton use-relay yonderton`. Leave it empty until the
-# project owns the domain and the relay is running: whoever controls this address receives everyone's envelopes.
-PUBLIC_RELAY = ""
+# The free relay run by the project, chosen with `yonderton use-relay yonderton`. It is part of the cards people
+# share, so never change it. Whoever controls this address receives everyone's (sealed) envelopes.
+PUBLIC_RELAY = "https://relay.yonderton.com"
 PUBLIC_RELAY_NAME = "yonderton"
 _ADDRESS_RE = re.compile(
     r"yonderton(\+http)?://([^\s@/<>\"'`]+)@([^\s<>\"'`]+?)/([kr])/([A-Za-z0-9_-]{47})(?![A-Za-z0-9_-])"

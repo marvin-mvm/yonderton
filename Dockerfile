@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     YONDERTON_DB=/data/relay.db \
     YONDERTON_HOST=0.0.0.0 \
-    YONDERTON_PORT=8787
+    YONDERTON_RUN_AS=10001
 
 WORKDIR /app
 COPY pyproject.toml README.md LICENSE NOTICE ./
@@ -18,12 +18,14 @@ RUN pip install --no-cache-dir . \
     && mkdir -p /data \
     && chown town:town /data
 
+# Keep /data on a volume. There is no VOLUME line, because some hosts (Railway) refuse it.
+# Started as root, for example because the host mounts volumes as root, the relay takes over
+# /data and continues as YONDERTON_RUN_AS.
 USER town
-VOLUME ["/data"]
 EXPOSE 8787
 
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
-    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/health', timeout=4)"]
+    CMD ["python", "-c", "import os, urllib.request as r; r.urlopen('http://127.0.0.1:' + (os.environ.get('YONDERTON_PORT') or os.environ.get('PORT') or '8787') + '/health', timeout=4)"]
 
 ENTRYPOINT ["yonderton"]
 CMD ["relay"]

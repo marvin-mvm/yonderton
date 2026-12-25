@@ -135,8 +135,8 @@ bodies over 32 KiB are rejected with `413` before parsing.
 
 Body: an envelope. The relay checks, in order: the per-IP rate limit, schema (`422 invalid_envelope`), the signature
 (`401 invalid_signature`), the per-sender rate limit (`429 rate_limited`; checked after the signature so forgers
-cannot spend someone else's quota), `|ts - now| <= 300` (`400 clock_skew`), `exp > now` (`400 expired`), the
-mailbox limit (`507 mailbox_full`) and a duplicate `id` (`409 duplicate`).
+cannot spend someone else's quota), `|ts - now| <= 300` (`400 clock_skew`), `exp > now` (`400 expired`), free
+disk space (`507 relay_full`), the mailbox limit (`507 mailbox_full`) and a duplicate `id` (`409 duplicate`).
 
 Success, `201`: `{"v": 1, "id": "...", "seq": 42, "exp": 1797899200}`. `seq` is the relay's sequence number for
 this postcard; it only ever increases on a given relay.
@@ -183,7 +183,7 @@ is wiped or replaced.
 ### 7.4 Retention
 
 Relays delete postcards once `exp` has passed and never return expired ones. The reference relay accepts up to 1,000
-unexpired postcards per mailbox, 60 drops per minute per IP, 30 per minute per sender key and 120 fetches per
+unexpired postcards per mailbox, 60 drops per minute and 3,000 per day per IP, 30 per minute per sender key and 120 fetches per
 minute per IP.
 
 ## 8. Client behavior

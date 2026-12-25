@@ -82,6 +82,8 @@ class RelayCore:
         if not verify_envelope(envelope):
             raise RelayError(401, "invalid_signature", "Postcard signature does not match its sender")
         self._maybe_purge(now)
+        if not self.store.has_room():
+            raise RelayError(507, "relay_full", "This relay has no space left for new postcards; try again later")
         try:
             seq = self.store.insert_postcard(
                 id=envelope.id,
@@ -118,6 +120,7 @@ class RelayCore:
             if not verify(public_key, message, b64d(item.sig)):
                 raise RelayError(401, "invalid_signature", f"Bad fetch signature for {item.coord}")
 
+        self._maybe_purge(now)  # so expired mail also goes away while nobody writes
         results = []
         for item in request.items:
             rows, more = self.store.fetch_postcards(item.coord, item.since, request.limit, now)

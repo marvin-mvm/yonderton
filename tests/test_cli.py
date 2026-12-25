@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 
@@ -109,3 +110,46 @@ def test_no_command_in_a_terminal_prints_help(monkeypatch, capsys):
     monkeypatch.setattr(sys.stdin, "isatty", lambda: True, raising=False)
     code, out, _ = run(capsys)
     assert code == 0 and "usage: yonderton" in out
+
+
+def relay_settings(monkeypatch, *argv):
+    seen = {}
+    monkeypatch.setattr("yonderton.relay.server.run_relay", lambda **settings: seen.update(settings))
+    assert main(["relay", *argv]) == 0
+    return seen
+
+
+def test_relay_settings_from_the_host(monkeypatch, tmp_path):
+    for name in ("PORT", "YONDERTON_PORT", "YONDERTON_IP_HEADER", "YONDERTON_TRUST_PROXY", "YONDERTON_RUN_AS"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("YONDERTON_DB", str(tmp_path / "relay.db"))
+    plain = relay_settings(monkeypatch)
+    assert plain["port"] == 8787 and not plain["trust_proxy"] and plain["ip_header"] == "x-forwarded-for"
+    monkeypatch.setenv("PORT", "5000")
+    monkeypatch.setenv("YONDERTON_TRUST_PROXY", "1")
+    monkeypatch.setenv("YONDERTON_IP_HEADER", "X-Real-IP")
+    railway = relay_settings(monkeypatch)
+    assert railway["port"] == 5000 and railway["trust_proxy"] and railway["ip_header"] == "X-Real-IP"
+    monkeypatch.setenv("YONDERTON_PORT", "6000")
+    assert relay_settings(monkeypatch)["port"] == 6000
+    assert relay_settings(monkeypatch, "--port", "7000")["port"] == 7000
+
+
+@pytest.mark.skipif(not hasattr(os, "setuid"), reason="needs POSIX users")
+def test_relay_does_not_stay_root(monkeypatch, tmp_path):
+    db = tmp_path / "data" / "relay.db"
+    calls = []
+    for name in ("chown", "setgroups", "setgid", "setuid"):
+        monkeypatch.setattr(os, name, lambda *args, name=name: calls.append((name, *args)))
+    monkeypatch.setenv("YONDERTON_DB", str(db))
+    monkeypatch.setenv("YONDERTON_RUN_AS", "10001")
+    monkeypatch.setattr(os, "getuid", lambda: 1000)
+    relay_settings(monkeypatch)
+    assert calls == []  # an ordinary user already
+    monkeypatch.setattr(os, "getuid", lambda: 0)
+    relay_settings(monkeypatch)
+    assert calls == [("chown", db.parent, 10001, 10001), ("setgroups", []), ("setgid", 10001), ("setuid", 10001)]
+    calls.clear()
+    monkeypatch.delenv("YONDERTON_RUN_AS")
+    relay_settings(monkeypatch)
+    assert calls == []

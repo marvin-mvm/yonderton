@@ -267,10 +267,9 @@ def test_local_room_invite_from_another_computer_is_refused(tmp_path, person):
 
 def test_public_relay_short_name(person, monkeypatch):
     alice = person("Alice")
+    assert alice.home_relay() == "local" and "join the Yonderton post office" in alice.status_text()
+    assert alice.use_relay(" Yonderton ") == "https://relay.yonderton.com"
+    assert alice.card().startswith("yonderton://Alice@relay.yonderton.com/k/")
+    monkeypatch.setattr("yonderton.addresses.PUBLIC_RELAY", "")  # a copy of the project without a public relay
     with pytest.raises(YondertonError, match="isn't open yet"):
         alice.use_relay("yonderton")
-    assert alice.home_relay() == "local" and "post office" not in alice.status_text()
-    monkeypatch.setattr("yonderton.addresses.PUBLIC_RELAY", "https://relay.example.com")
-    assert "join the Yonderton post office" in alice.status_text()
-    assert alice.use_relay(" Yonderton ") == "https://relay.example.com"
-    assert alice.card().startswith("yonderton://Alice@relay.example.com/k/")
