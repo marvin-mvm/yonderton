@@ -2,3 +2,7 @@ Yonderton
 Copyright 2026 Marvin
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The license covers the code and the documentation. It does not cover the Yonderton
+name and logo (docs/logo.png and docs/logo-dark.png). You may use them to refer to
+this project, but not as the name or logo of another product or service.

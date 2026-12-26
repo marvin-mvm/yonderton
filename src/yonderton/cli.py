@@ -16,7 +16,19 @@ from . import __version__
 from .addresses import LOCAL_RELAY, AddressError, normalize_relay_url
 from .apps import CLIENTS, config_snippet, server_entry
 from .client import HttpRelay, RelayPool, RelayRejected, RelayUnavailable, default_local_relay_path
-from .connect import APPS, App, Result, connect, connection, disconnect, find_apps, resolve_app, set_wake, wakes
+from .connect import (
+    APPS,
+    App,
+    Result,
+    connect,
+    connection,
+    disconnect,
+    find_apps,
+    is_hidden_install,
+    resolve_app,
+    set_wake,
+    wakes,
+)
 from .relay.store import Store
 from .service import SecretFound, Yonderton, YondertonError
 from .vault import FileBackend, Vault, VaultError, default_home
@@ -212,6 +224,16 @@ _STATE = {
     "broken": "connected, but needs an update",
     "unknown": "can't read its settings",
 }
+_QUIT_FULLY = {
+    "Windows": "Closing the window is not enough: right-click the app's icon next to the clock and choose Quit.\n"
+    "If you are not sure, restart the computer.",
+    "Darwin": "Closing the window is not enough: press Command+Q in the app. If you are not sure, restart the Mac.",
+}
+HIDDEN_INSTALL = """Yonderton was installed from inside the Claude app. Windows hides it from all other apps then.
+Close Claude and your other AI apps, open PowerShell and run:
+  $env:UV_TOOL_DIR="$HOME\\.local\\share\\uv\\tools"; $env:UV_PYTHON_INSTALL_DIR="$HOME\\.local\\share\\uv\\python"
+  & "$HOME\\.local\\bin\\uv.exe" tool install --force yonderton
+You keep your name, card and contacts."""
 _DONE = {"added": "connected", "updated": "updated", "same": "already connected", "removed": "disconnected"}
 
 
@@ -279,7 +301,7 @@ def cmd_setup(args: argparse.Namespace) -> int:
     svc = _service(args)
     print("AI apps on this computer:")
     for app in found:
-        print(f"  {app.key:<15} {app.label} ({_STATE[connection(app)]})")
+        print(f"  {app.key:<15} {app.label}{f', for {app.covers}' if app.covers else ''} ({_STATE[connection(app)]})")
     if not found:
         print(f"  none found. Yonderton works with: {', '.join(app.label for app in APPS.values())}")
     if platform.system() == "Linux" and "microsoft" in platform.release().lower():
@@ -334,11 +356,15 @@ def cmd_setup(args: argparse.Namespace) -> int:
         print("\nThis was only a look. Nothing was changed.")
         return 1 if failed else 0
 
+    if not args.remove and is_hidden_install():
+        print(f"\n[  !!] {HIDDEN_INSTALL}")
     restart = [result.app for result in results if result.changed]
     if restart:
         print("\nNow restart them, so they notice:")
         for app in restart:
             print(f"  {app.label}: {app.restart}")
+        if any("Quit" in app.restart for app in restart):
+            print(_QUIT_FULLY.get(platform.system(), "Closing the window is often not enough."))
     if not args.remove and not all(result.manual for result in results):
         print(f"\nPostcards go out under the name {svc.status()['name']}. Change it with: yonderton name NAME")
         print('Try it. Say in one app:  "Send a Yonderton postcard to self: hello"')
@@ -387,6 +413,9 @@ def cmd_doctor(args: argparse.Namespace) -> int:
             "note",
             "your relay is 'local': only apps on this computer can reach you (fine for app-to-app use)",
         )
+    if is_hidden_install():
+        ok = False
+        line("fail", HIDDEN_INSTALL)
     for app in find_apps():
         state = connection(app)
         if state == "yes":
@@ -536,5 +565,8 @@ def main(argv: list[str] | None = None) -> int:
     except (YondertonError, VaultError, AddressError) as exc:
         print(f"yonderton: {exc}", file=sys.stderr)
         return 1
+    except BrokenPipeError:  # for example `yonderton inbox | head -1`
+        sys.stdout = open(os.devnull, "w")  # noqa: SIM115
+        return 0
     except (KeyboardInterrupt, EOFError):
         return 130

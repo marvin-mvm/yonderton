@@ -49,7 +49,8 @@ dev = [
 yonderton = "yonderton.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/marvin-mvm/yonderton"
+Homepage = "https://yonderton.com"
+Repository = "https://github.com/marvin-mvm/yonderton"
 Documentation = "https://github.com/marvin-mvm/yonderton#readme"
 Issues = "https://github.com/marvin-mvm/yonderton/issues"
 Changelog = "https://github.com/marvin-mvm/yonderton/blob/HEAD/CHANGELOG.md"

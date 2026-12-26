@@ -110,6 +110,30 @@ def test_store_build_of_claude_on_windows_gets_its_own_file(computer):
         assert json.loads(path.read_text())["mcpServers"]["yonderton"] == SERVER
 
 
+def test_install_from_inside_the_store_build_of_claude_is_noticed(computer, capsys, monkeypatch):
+    """Found by the first real Windows user: only Claude itself could start that Yonderton."""
+    home = computer("Windows")
+    tools = Path("uv/tools/yonderton")
+    normal = home / "AppData/Roaming" / tools
+    assert not c.is_hidden_install(str(normal))
+    (home / "AppData/Local/Packages/Claude_pzs8sxrjxfjjc/LocalCache/Roaming" / tools).mkdir(parents=True)
+    assert c.is_hidden_install(str(normal))
+    assert not c.is_hidden_install(str(home / ".local/share/uv/tools/yonderton"))
+    assert "Windows hides it" not in run(capsys, "doctor")[1]
+    monkeypatch.setattr("yonderton.cli.is_hidden_install", lambda: True)
+    code, out, _ = run(capsys, "doctor")
+    assert code == 1 and "Windows hides it" in out and "UV_TOOL_DIR" in out
+    assert "Windows hides it" in run(capsys, "setup", "cursor")[1]
+
+
+@pytest.mark.parametrize(("system", "words"), [("Windows", "next to the clock"), ("Darwin", "Command+Q")])
+def test_setup_says_how_to_quit_fully(computer, capsys, system, words):
+    computer(system)
+    out = run(capsys, "setup", "claude-desktop")[1]
+    assert "Closing the window is not enough" in out and words in out
+    assert "the regular chat in the Claude app" in run(capsys, "setup")[1]
+
+
 def test_moved_settings_folders_are_respected(computer, monkeypatch, tmp_path):
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "cc"))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "cx"))

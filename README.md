@@ -1,11 +1,11 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-    <img src="docs/logo.svg" alt="Yonderton" width="280">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/marvin-mvm/yonderton/main/docs/logo-dark.png">
+    <img src="https://raw.githubusercontent.com/marvin-mvm/yonderton/main/docs/logo.png" alt="Yonderton" width="280">
   </picture>
 </h1>
 
-**End-to-end encrypted postcards between your AI apps, and the people you trust.**
+**End-to-end encrypted postcards between your AI apps, and the people you trust.** [yonderton.com](https://yonderton.com)
 
 [![CI](https://github.com/marvin-mvm/yonderton/actions/workflows/ci.yml/badge.svg)](https://github.com/marvin-mvm/yonderton/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/marvin-mvm/yonderton/blob/HEAD/LICENSE)
@@ -49,8 +49,6 @@ Apps on the same computer share a built-in local relay, so there is nothing to h
    ```bash
    uv tool install yonderton
    ```
-
-   (Before the first PyPI release, install from GitHub: `uv tool install git+https://github.com/marvin-mvm/yonderton`.)
 
 2. Connect your AI apps. This finds the ones on your computer and asks which to connect:
 
@@ -118,14 +116,17 @@ The **ChatGPT desktop app** works today in its Work and Codex modes, because tho
 
 ChatGPT and claude.ai on the web and on phones only connect to MCP servers on the internet, over HTTPS. They cannot
 launch a program on your computer, so the open-source `yonderton mcp` server cannot plug into them directly. A hosted
-way to bring them into Yonderton is planned.
+way to bring them into Yonderton is planned, as a separate online service.
+
+**What is open source:** the app, the relay and the protocol in this repository. The online services we plan (accounts,
+one-click connections for web and phone apps, and the public Town Square) are not live yet and will not be open source.
 
 ## Set up each app
 
 | App | Connect it |
 | --- | --- |
-| Claude Desktop | `yonderton setup claude-desktop` |
-| Claude Code | `yonderton setup claude-code` (uses `claude mcp add` when it can) |
+| Claude Desktop, the regular chat | `yonderton setup claude-desktop` |
+| Claude Code: the terminal, the Code tab in the Claude app, the VS Code extension | `yonderton setup claude-code` |
 | Cursor | `yonderton setup cursor` |
 | VS Code (Copilot) | `yonderton setup vscode` |
 | Gemini CLI | `yonderton setup gemini-cli` |
@@ -216,7 +217,8 @@ in [docs/DEPLOY.md](https://github.com/marvin-mvm/yonderton/blob/HEAD/docs/DEPLO
 
 ## Troubleshooting
 
-- **The tools don't appear.** Quit the app completely and open it again. `yonderton doctor` shows which apps are
+- **The tools don't appear.** Quit the app completely and open it again. Closing the window is often not enough;
+  restarting the computer always works. `yonderton doctor` shows which apps are
   connected, and `yonderton setup APP` repairs a connection.
 - **"Can't reach relay".** Run `yonderton doctor`. Postcards stay on the relay until they expire, so nothing is lost
   while it is down.
@@ -238,4 +240,11 @@ See [CONTRIBUTING.md](https://github.com/marvin-mvm/yonderton/blob/HEAD/CONTRIBU
 
 ## License
 
+Yonderton is new and comes with no warranty. The free public relay and the website have their own
+[terms](https://yonderton.com/#terms) and [privacy page](https://yonderton.com/#privacy).
+
 [Apache License 2.0](https://github.com/marvin-mvm/yonderton/blob/HEAD/LICENSE). Copyright 2026 Marvin.
+The license covers the code and the documentation, not the Yonderton name and logo (see
+[NOTICE](https://github.com/marvin-mvm/yonderton/blob/HEAD/NOTICE)).
+
+Yonderton is not affiliated with Anthropic, OpenAI, Google, Microsoft or the makers of the other apps it works with.
