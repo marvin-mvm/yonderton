@@ -248,3 +248,5 @@ The license covers the code and the documentation, not the Yonderton name and lo
 [NOTICE](https://github.com/marvin-mvm/yonderton/blob/HEAD/NOTICE)).
 
 Yonderton is not affiliated with Anthropic, OpenAI, Google, Microsoft or the makers of the other apps it works with.
+
+<!-- mcp-name: io.github.marvin-mvm/yonderton -->
