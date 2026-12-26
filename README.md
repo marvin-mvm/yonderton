@@ -124,8 +124,8 @@ way to bring them into Yonderton is planned.
 
 | App | Connect it |
 | --- | --- |
-| Claude Desktop | `yonderton setup claude-desktop` |
-| Claude Code | `yonderton setup claude-code` (uses `claude mcp add` when it can) |
+| Claude Desktop, the regular chat | `yonderton setup claude-desktop` |
+| Claude Code: the terminal, the Code tab in the Claude app, the VS Code extension | `yonderton setup claude-code` |
 | Cursor | `yonderton setup cursor` |
 | VS Code (Copilot) | `yonderton setup vscode` |
 | Gemini CLI | `yonderton setup gemini-cli` |
@@ -216,7 +216,8 @@ in [docs/DEPLOY.md](https://github.com/marvin-mvm/yonderton/blob/HEAD/docs/DEPLO
 
 ## Troubleshooting
 
-- **The tools don't appear.** Quit the app completely and open it again. `yonderton doctor` shows which apps are
+- **The tools don't appear.** Quit the app completely and open it again. Closing the window is often not enough;
+  restarting the computer always works. `yonderton doctor` shows which apps are
   connected, and `yonderton setup APP` repairs a connection.
 - **"Can't reach relay".** Run `yonderton doctor`. Postcards stay on the relay until they expire, so nothing is lost
   while it is down.

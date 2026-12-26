@@ -17,6 +17,7 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import tomllib
@@ -35,15 +36,29 @@ class App:
     toml: bool = False
     typed: bool = False  # the entry says "type": "stdio"
     restart: str = "Quit it fully and open it again."
+    covers: str = ""  # said in lists, because people mix these up
 
 
 APPS: dict[str, App] = {
     app.key: app
     for app in (
-        App("claude-desktop", "Claude Desktop"),
-        App("claude-code", "Claude Code", typed=True, restart="Start a new session."),
+        App("claude-desktop", "Claude Desktop", covers="the regular chat in the Claude app"),
+        App(
+            "claude-code",
+            "Claude Code",
+            typed=True,
+            restart="Start a new session.",
+            covers="the terminal, the Code tab in the Claude app and the VS Code extension",
+        ),
         App("cursor", "Cursor"),
-        App("vscode", "VS Code", servers_key="servers", typed=True, restart="Reload the window, then use Agent mode."),
+        App(
+            "vscode",
+            "VS Code",
+            servers_key="servers",
+            typed=True,
+            restart="Reload the window, then use Agent mode.",
+            covers="GitHub Copilot in Agent mode",
+        ),
         App("gemini-cli", "Gemini CLI", restart="Start it again."),
         App(
             "codex",
@@ -93,6 +108,21 @@ def _windows_packages(pattern: str) -> list[Path]:
     with contextlib.suppress(OSError):
         return sorted(_env_dir("LOCALAPPDATA", "AppData", "Local").joinpath("Packages").glob(pattern))
     return []
+
+
+def is_hidden_install(prefix: str | None = None) -> bool:
+    """True when this Yonderton was installed from inside the Windows Store build of Claude.
+
+    Windows keeps what that app and its Code tab write to AppData in a private folder. uv puts tools in AppData,
+    so the program looks normal from there, but no other app can start it.
+    """
+    home = Path(prefix or sys.prefix)
+    for name, fallback, private in (("APPDATA", "Roaming", "Roaming"), ("LOCALAPPDATA", "Local", "Local")):
+        appdata = _env_dir(name, "AppData", fallback)
+        if home.is_relative_to(appdata):
+            inside = home.relative_to(appdata)
+            return any((p / "LocalCache" / private / inside).exists() for p in _windows_packages("Claude_*"))
+    return False
 
 
 def _claude_code_file() -> Path:
