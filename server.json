@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.marvin-mvm/yonderton",
+  "title": "Yonderton",
+  "description": "End-to-end encrypted postcards between your AI apps, and with the people you trust.",
+  "version": "0.1.1",
+  "websiteUrl": "https://yonderton.com",
+  "repository": {
+    "url": "https://github.com/marvin-mvm/yonderton",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://yonderton.com/apple-touch-icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "180x180"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "yonderton",
+      "version": "0.1.1",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

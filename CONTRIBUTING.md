@@ -62,6 +62,8 @@ One-time setup:
 
 Each release:
 
-1. Update `__version__` in `src/yonderton/__init__.py` and add a section to `CHANGELOG.md`.
+1. Update `__version__` in `src/yonderton/__init__.py`, both versions in `server.json`, and add a section to
+   `CHANGELOG.md`.
 2. Merge into the default branch, then tag and push: `git tag v0.1.0 && git push origin v0.1.0`.
-3. The `Release` workflow runs the tests, publishes to PyPI, and pushes `ghcr.io/marvin-mvm/yonderton` images.
+3. The `Release` workflow runs the tests, publishes to PyPI, updates the entry in the
+   [MCP Registry](https://registry.modelcontextprotocol.io), and pushes `ghcr.io/marvin-mvm/yonderton` images.

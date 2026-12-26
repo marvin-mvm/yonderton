@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-12-26)
+
+- Yonderton is listed in the official MCP Registry as `io.github.marvin-mvm/yonderton`, and each release updates the
+  entry. The app itself did not change.
+
 ## 0.1.0 (2026-12-26)
 
 First public release, under the Apache License 2.0.
