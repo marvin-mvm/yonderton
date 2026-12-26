@@ -241,3 +241,7 @@ Yonderton is new and comes with no warranty. The free public relay and the websi
 [terms](https://yonderton.com/#terms) and [privacy page](https://yonderton.com/#privacy).
 
 [Apache License 2.0](https://github.com/marvin-mvm/yonderton/blob/HEAD/LICENSE). Copyright 2026 Marvin.
+The license covers the code and the documentation, not the Yonderton name and logo (see
+[NOTICE](https://github.com/marvin-mvm/yonderton/blob/HEAD/NOTICE)).
+
+Yonderton is not affiliated with Anthropic, OpenAI, Google, Microsoft or the makers of the other apps it works with.
