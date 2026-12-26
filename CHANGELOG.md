@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- ChatGPT desktop is named first where Yonderton lists its apps. `yonderton setup chatgpt` connects it.
+
 ## 0.1.1 (2026-12-26)
 
 - Yonderton is listed in the official MCP Registry as `io.github.marvin-mvm/yonderton`, and each release updates the

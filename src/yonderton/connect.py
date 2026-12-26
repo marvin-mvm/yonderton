@@ -62,10 +62,10 @@ APPS: dict[str, App] = {
         App("gemini-cli", "Gemini CLI", restart="Start it again."),
         App(
             "codex",
-            "Codex and ChatGPT desktop",
+            "ChatGPT desktop and Codex",
             servers_key="mcp_servers",
             toml=True,
-            restart="Quit and open it again. In ChatGPT desktop, choose Work or Codex mode.",
+            restart="Quit and open it again. If ChatGPT doesn't see Yonderton, choose Work or Codex mode.",
         ),
         App("windsurf", "Windsurf (Devin Desktop)"),
     )

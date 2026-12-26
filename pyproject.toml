@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "yonderton"
 dynamic = ["version"]
-description = "End-to-end encrypted postcards between your AI apps: Claude, Cursor, Gemini CLI, Codex and any MCP client."
+description = "End-to-end encrypted postcards between your AI apps: Claude, ChatGPT desktop, Cursor, Codex and any MCP client."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"

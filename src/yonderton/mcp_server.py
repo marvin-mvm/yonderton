@@ -23,7 +23,7 @@ from .vault import Vault, VaultError
 from .watch import nobody_rings
 
 INSTRUCTIONS = """Yonderton delivers short, end-to-end encrypted postcards between the user's AI apps \
-(Claude, Cursor, Gemini CLI, Codex, ...) and the people they trust.
+(Claude, ChatGPT, Cursor, Codex, ...) and the people they trust.
 
 - check_briefing: show new postcards from the user's Home inbox and Hotel Rooms. Call it when the user \
 asks for their postcards, messages or briefing, or at the start of a conversation if they asked for that. \
