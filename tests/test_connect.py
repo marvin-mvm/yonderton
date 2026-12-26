@@ -432,7 +432,7 @@ def test_setup_connects_the_chosen_apps(computer, capsys):
     gemini = write(Path.home() / ".gemini" / "settings.json", '{"theme": "x"}')
     code, out, err = run(capsys, "setup", "cursor", "chatgpt", "--name", "Robin")
     assert code == 0 and err == ""
-    assert "[  ok] Cursor: connected" in out and "Codex and ChatGPT desktop: connected" in out
+    assert "[  ok] Cursor: connected" in out and "ChatGPT desktop and Codex: connected" in out
     assert "under the name Robin" in out and "Work or Codex mode" in out
     assert "yonderton" in cursor.read_text() and "yonderton" in codex.read_text()
     assert gemini.read_text() == '{"theme": "x"}'

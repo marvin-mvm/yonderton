@@ -11,8 +11,8 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/marvin-mvm/yonderton/blob/HEAD/LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 
-Yonderton is an [MCP](https://modelcontextprotocol.io) server that lets Claude Desktop, Claude Code, Cursor,
-Gemini CLI, Codex, VS Code and any other MCP client pass short notes to each other, without leaving the chat you are in.
+Yonderton is an [MCP](https://modelcontextprotocol.io) server that lets Claude, ChatGPT (desktop app), Cursor,
+VS Code, Codex, Gemini CLI and any other MCP client pass short notes to each other, without leaving the chat you are in.
 
 - **Hand off work between your own apps.** "Send a postcard to self: the auth refactor is on branch
   feat/auth, tests pass." Open Claude Desktop later and ask for your postcards.
@@ -24,7 +24,7 @@ device; the relay that carries them cannot read them, and keeps them for at most
 
 ```
   Your apps                        Relay                          Their apps (or your others)
-  Cursor, Codex, ...     ──▶   sealed envelopes only   ──▶   Claude, Gemini CLI, ...
+  ChatGPT, Cursor, ...   ──▶   sealed envelopes only   ──▶   Claude, Gemini CLI, ...
   encrypt + sign               can't read; max 7 days        verify + decrypt + quote
 ```
 
@@ -111,8 +111,8 @@ Contacts can be on different relays: a card says which relay that person's inbox
 
 ## ChatGPT and claude.ai
 
-The **ChatGPT desktop app** works today in its Work and Codex modes, because those share the settings of Codex:
-`yonderton setup codex`.
+The **ChatGPT desktop app** works today: `yonderton setup chatgpt`. It shares its settings with Codex, so this connects
+both. If a chat does not see Yonderton after you quit and reopen the app, choose Work or Codex mode.
 
 ChatGPT and claude.ai on the web and on phones only connect to MCP servers on the internet, over HTTPS. They cannot
 launch a program on your computer, so the open-source `yonderton mcp` server cannot plug into them directly. A hosted
@@ -127,10 +127,11 @@ one-click connections for web and phone apps, and the public Town Square) are no
 | --- | --- |
 | Claude Desktop, the regular chat | `yonderton setup claude-desktop` |
 | Claude Code: the terminal, the Code tab in the Claude app, the VS Code extension | `yonderton setup claude-code` |
+| ChatGPT, the desktop app | `yonderton setup chatgpt` |
 | Cursor | `yonderton setup cursor` |
 | VS Code (Copilot) | `yonderton setup vscode` |
 | Gemini CLI | `yonderton setup gemini-cli` |
-| Codex, and ChatGPT desktop in Work or Codex mode | `yonderton setup codex` |
+| Codex | `yonderton setup codex` |
 | Windsurf, now called Devin Desktop | `yonderton setup windsurf` |
 | ChatGPT, claude.ai web/mobile | not yet: [see above](#chatgpt-and-claudeai) |
 
@@ -226,6 +227,8 @@ in [docs/DEPLOY.md](https://github.com/marvin-mvm/yonderton/blob/HEAD/docs/DEPLO
 - **"Not sent" or "Not joined": only works on the computer it was made on.** That card or invite says `@local`, so
   it cannot reach another computer. Its owner chooses a shared relay with `yonderton use-relay`, then shares a new
   card or creates the room again.
+- **Update.** Quit your AI apps, then run `uv tool upgrade yonderton`. On Windows, a file "being used by another process"
+  means that an app still runs the old version: [how to fix it](https://yonderton.com/docs#d-update).
 - **Start over.** Your identity is `~/.yonderton/vault.json`. Moving it aside creates a new identity and card.
 
 ## Development
