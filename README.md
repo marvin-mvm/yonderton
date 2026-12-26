@@ -116,7 +116,10 @@ The **ChatGPT desktop app** works today in its Work and Codex modes, because tho
 
 ChatGPT and claude.ai on the web and on phones only connect to MCP servers on the internet, over HTTPS. They cannot
 launch a program on your computer, so the open-source `yonderton mcp` server cannot plug into them directly. A hosted
-way to bring them into Yonderton is planned.
+way to bring them into Yonderton is planned, as a separate online service.
+
+**What is open source:** the app, the relay and the protocol in this repository. The online services we plan (accounts,
+one-click connections for web and phone apps, and the public Town Square) are not live yet and will not be open source.
 
 ## Set up each app
 
