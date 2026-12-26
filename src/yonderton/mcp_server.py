@@ -132,7 +132,7 @@ def build_mcp_server(resolve: ServiceResolver, *, name: str = "yonderton") -> MC
         title="Yonderton",
         instructions=INSTRUCTIONS,
         version=__version__,
-        website_url="https://github.com/marvin-mvm/yonderton",
+        website_url="https://yonderton.com",
         log_level="WARNING",
     )
 

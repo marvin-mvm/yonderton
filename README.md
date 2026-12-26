@@ -1,11 +1,11 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-    <img src="docs/logo.svg" alt="Yonderton" width="280">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/marvin-mvm/yonderton/main/docs/logo-dark.png">
+    <img src="https://raw.githubusercontent.com/marvin-mvm/yonderton/main/docs/logo.png" alt="Yonderton" width="280">
   </picture>
 </h1>
 
-**End-to-end encrypted postcards between your AI apps, and the people you trust.**
+**End-to-end encrypted postcards between your AI apps, and the people you trust.** [yonderton.com](https://yonderton.com)
 
 [![CI](https://github.com/marvin-mvm/yonderton/actions/workflows/ci.yml/badge.svg)](https://github.com/marvin-mvm/yonderton/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/marvin-mvm/yonderton/blob/HEAD/LICENSE)
@@ -49,8 +49,6 @@ Apps on the same computer share a built-in local relay, so there is nothing to h
    ```bash
    uv tool install yonderton
    ```
-
-   (Before the first PyPI release, install from GitHub: `uv tool install git+https://github.com/marvin-mvm/yonderton`.)
 
 2. Connect your AI apps. This finds the ones on your computer and asks which to connect:
 
@@ -238,5 +236,8 @@ uv run pytest
 See [CONTRIBUTING.md](https://github.com/marvin-mvm/yonderton/blob/HEAD/CONTRIBUTING.md) for the project layout and release process.
 
 ## License
+
+Yonderton is new and comes with no warranty. The free public relay and the website have their own
+[terms](https://yonderton.com/#terms) and [privacy page](https://yonderton.com/#privacy).
 
 [Apache License 2.0](https://github.com/marvin-mvm/yonderton/blob/HEAD/LICENSE). Copyright 2026 Marvin.
