@@ -36,6 +36,9 @@ dependencies = [
     "httpx2>=2.0.0",
     "anyio>=4.5.0",
     "filelock>=3.12.0",
+    # Only mcp needs cryptography. From version 49 on, it has no ready-made files for Macs with an Intel processor, so
+    # the installation tried to build it there, and failed.
+    "cryptography<49; sys_platform == 'darwin' and platform_machine == 'x86_64'",
 ]
 
 [project.optional-dependencies]

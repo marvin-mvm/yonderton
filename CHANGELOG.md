@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 (2027-01-02)
 
+- Yonderton can be installed on Macs with an Intel processor again. One of its packages has no ready-made files for them
+  any more, so they now get the last version that does.
+- After sending, the AI app is told correctly how long a postcard waits: until its time is over, also after it was read.
 - ChatGPT desktop is named first where Yonderton lists its apps. `yonderton setup chatgpt` connects it.
 
 ## 0.1.1 (2026-12-26)

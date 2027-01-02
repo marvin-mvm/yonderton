@@ -204,7 +204,7 @@ def build_mcp_server(resolve: ServiceResolver, *, name: str = "yonderton") -> MC
         message: Annotated[str, Field(description="The postcard text, up to 2000 characters")],
         link: Annotated[str | None, Field(description="Optional single https:// link to attach")] = None,
         expires_in_hours: Annotated[
-            int, Field(description="How long the relay keeps it if unread (1-168, default 72)", ge=1, le=168)
+            int, Field(description="How many hours the relay keeps it (1-168, default 72)", ge=1, le=168)
         ] = 72,
         allow_secrets: Annotated[
             bool,
@@ -220,7 +220,7 @@ def build_mcp_server(resolve: ServiceResolver, *, name: str = "yonderton") -> MC
             sent = resolve(ctx).send(to, message, link=link, ttl_hours=expires_in_hours, allow_secrets=allow_secrets)
             return (
                 f"Sent to {sent.label} (end-to-end encrypted). It waits on relay {sent.relay} "
-                f"until {_when(sent.expires_at)} or until it is read. Postcard id: {sent.id}"
+                f"until {_when(sent.expires_at)}, also after it was read. Postcard id: {sent.id}"
             )
 
         return _call(run)
