@@ -59,6 +59,11 @@ jobs:
           uv pip install --python /tmp/wheel-check/bin/python dist/*.whl
           /tmp/wheel-check/bin/yonderton --version
           /tmp/wheel-check/bin/yonderton --home /tmp/ts-home status
+      - name: Check that Intel Macs get ready-made files for every package
+        run: |
+          uv pip compile pyproject.toml --python-platform x86_64-apple-darwin --python-version 3.13 -q -o /tmp/intel-mac.txt
+          uv pip install -r /tmp/intel-mac.txt --target /tmp/intel-mac --only-binary :all: \
+            --python-platform x86_64-apple-darwin --python-version 3.13
       - uses: actions/upload-artifact@v4
         with:
           name: dist

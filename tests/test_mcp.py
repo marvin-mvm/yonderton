@@ -48,6 +48,8 @@ def test_handoff_between_two_apps_over_mcp(tmp_path):
         call(server, "drop_postcard", {"to": "self", "message": "Pick up the auth PR"}, app="cursor-vscode")
     )
     assert not sent.is_error and "Sent to your own Home inbox" in text_of(sent)
+    # Relays keep a postcard until its time is over. Reading it doesn't delete it.
+    assert "also after it was read" in text_of(sent) and "until it is read" not in text_of(sent)
 
     in_claude = asyncio.run(call(server, "check_briefing", {}, app="claude-ai"))
     body = text_of(in_claude)
